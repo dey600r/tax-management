@@ -114,7 +114,7 @@ export const SavingsBaseSection: React.FC<SavingsBaseSectionProps> = ({
         <div className="flex items-center gap-2">
           {inversiones.length > 0 && (
             <span className="text-xs bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full font-bold font-mono">
-              Int. Bruto: {totalInteresBruto.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}
+              Neto: {totalGeneral.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}
             </span>
           )}
           {isExpanded ? (

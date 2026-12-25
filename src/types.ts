@@ -42,6 +42,7 @@ export interface BenefitConcept {
   id: string;
   name: string;
   devengos: number;
+  deducciones?: number; // Manual override; when undefined, automatically mirrors devengos
   isSystem: boolean;
 }
 

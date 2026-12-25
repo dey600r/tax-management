@@ -499,6 +499,21 @@ export default function App() {
     showToast('Beneficio eliminado', 'success');
   };
 
+  // Reset manual deduction override on a benefit back to automatic (= devengos)
+  const handleResetBenefitDeduccion = (monthId: MonthId, id: string) => {
+    const yrState = { ...activeState };
+    const mState = yrState.months[monthId];
+    mState.benefitConcepts = mState.benefitConcepts.map((b) => {
+      if (b.id === id) {
+        const { deducciones: _removed, ...rest } = b;
+        return rest;
+      }
+      return b;
+    });
+    updateActiveYearState(yrState);
+    showToast('Deducción restaurada a automático (= Devengos)', 'success');
+  };
+
   // Add Custom Tax Exemption desgravación
   const handleAddDynamicExemption = () => {
     const yrState = { ...activeState };
@@ -812,6 +827,7 @@ export default function App() {
               onDeleteSalaryConcept={handleDeleteSalaryConcept}
               onAddBenefitConcept={handleAddBenefitConcept}
               onDeleteBenefitConcept={handleDeleteBenefitConcept}
+              onResetBenefitDeduccion={handleResetBenefitDeduccion}
               onCopyMonthData={handleCopyMonthData}
               onTriggerEditCell={(params) => setEditingCell(params)}
             />

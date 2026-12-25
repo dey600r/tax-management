@@ -144,7 +144,7 @@ export interface ComputedMonthResult {
   salaryBaseRows: { id: string; name: string; precioHora: number; devengos: number }[];
   salaryBaseTotalPrecioHora: number;
   salaryBaseTotalDevengos: number;
-  benefitsRows: { id: string; name: string; devengos: number; deducciones: number }[];
+  benefitsRows: { id: string; name: string; devengos: number; deducciones: number; isDeduccionManual: boolean }[];
   benefitsTotalDevengos: number;
   benefitsTotalDeducciones: number;
   prorrataExtras: number;
@@ -227,15 +227,19 @@ export function computeMonth(
 
   // 2. Calculate Benefits
   const benefitsRows = benefitConcepts.map((b) => {
+    const isDeduccionManual = b.id !== 'seguro_medico' && b.deducciones !== undefined;
     let deducciones = b.devengos;
     if (b.id === 'seguro_medico') {
       deducciones = -((b.devengos * employee.pctDeducibleSeguroMedico) / 100);
+    } else if (isDeduccionManual) {
+      deducciones = b.deducciones!;
     }
     return {
       id: b.id,
       name: b.name,
       devengos: b.devengos,
       deducciones,
+      isDeduccionManual,
     };
   });
 

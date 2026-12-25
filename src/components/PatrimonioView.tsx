@@ -849,44 +849,60 @@ export const PatrimonioView: React.FC<PatrimonioViewProps> = ({
             </tbody>
 
             {/* Table Footer Totals */}
-            {filteredItems.length > 0 && (
-              <tfoot>
-                <tr className="bg-slate-100/90 border-t-2 border-slate-200 font-bold text-slate-800 text-xs">
-                  <td colSpan={4} className="py-3 px-3.5 uppercase tracking-wider text-slate-600">
-                    Totales ({filteredItems.length} elementos)
-                  </td>
-                  <td className="py-3 px-3 text-right font-mono text-sm text-slate-900">
-                    {formatCurrency(
-                      filteredItems.reduce((acc, it) => acc + (isNaN(it.ahorro) ? 0 : Number(it.ahorro)), 0)
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-right font-mono text-slate-500">-</td>
-                  <td className="py-3 px-3 text-right font-mono text-sm text-indigo-700">
-                    {formatCurrency(
-                      filteredItems.reduce(
-                        (acc, it) => acc + getCalculatedValues(it.ahorro, it.interesEst, tiempo).anual,
-                        0
-                      )
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-right font-mono text-sm text-emerald-700">
-                    {formatCurrency(
-                      filteredItems.reduce((acc, it) => acc + getIncrementoAnual(it.cuenta), 0)
-                    )}
-                  </td>
-                  <td className="py-3 px-3 text-right font-mono text-sm text-purple-700">
-                    {formatCurrency(
-                      filteredItems.reduce(
-                        (acc, it) =>
-                          acc + getCalculatedValues(it.ahorro, it.interesEst, tiempo).interesCompuesto,
-                        0
-                      )
-                    )}
-                  </td>
-                  <td></td>
-                </tr>
-              </tfoot>
-            )}
+            {filteredItems.length > 0 && (() => {
+              const totalActivosFiltered = filteredItems
+                .filter((it) => it.tipo === 'Activos')
+                .reduce((acc, it) => acc + (isNaN(it.ahorro) ? 0 : Number(it.ahorro)), 0);
+              const totalPasivosFiltered = filteredItems
+                .filter((it) => it.tipo === 'Pasivos')
+                .reduce((acc, it) => acc + (isNaN(it.ahorro) ? 0 : Number(it.ahorro)), 0);
+              const totalNetoFiltered = totalActivosFiltered - totalPasivosFiltered;
+
+              return (
+                <tfoot>
+                  <tr className="bg-slate-100/90 border-t-2 border-slate-200 font-bold text-slate-800 text-xs">
+                    <td colSpan={4} className="py-3 px-3.5 uppercase tracking-wider text-slate-600">
+                      Totales ({filteredItems.length} elementos)
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono text-sm text-slate-900">
+                      <div className="font-bold text-slate-900">
+                        {formatCurrency(totalNetoFiltered)}
+                      </div>
+                      {totalPasivosFiltered > 0 && (
+                        <div className="text-[10px] text-slate-400 font-normal">
+                          ({formatCurrency(totalActivosFiltered)} - {formatCurrency(totalPasivosFiltered)})
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono text-slate-500">-</td>
+                    <td className="py-3 px-3 text-right font-mono text-sm text-indigo-700">
+                      {formatCurrency(
+                        filteredItems.reduce(
+                          (acc, it) =>
+                            acc + (it.tipo === 'Pasivos' ? -getCalculatedValues(it.ahorro, it.interesEst, tiempo).anual : getCalculatedValues(it.ahorro, it.interesEst, tiempo).anual),
+                          0
+                        )
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono text-sm text-emerald-700">
+                      {formatCurrency(
+                        filteredItems.reduce((acc, it) => acc + getIncrementoAnual(it.cuenta), 0)
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono text-sm text-purple-700">
+                      {formatCurrency(
+                        filteredItems.reduce(
+                          (acc, it) =>
+                            acc + (it.tipo === 'Pasivos' ? -getCalculatedValues(it.ahorro, it.interesEst, tiempo).interesCompuesto : getCalculatedValues(it.ahorro, it.interesEst, tiempo).interesCompuesto),
+                          0
+                        )
+                      )}
+                    </td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              );
+            })()}
           </table>
         </div>
       </div>

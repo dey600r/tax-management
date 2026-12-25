@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, User, Plus, Trash2, Edit2, ShieldAlert, Copy } from 'lucide-react';
+import { ChevronDown, ChevronUp, User, Plus, Trash2, Edit2, ShieldAlert, Copy, RotateCcw } from 'lucide-react';
 import { MonthId, EmployeeData, MonthState } from '../types';
 import { ComputedMonthResult, ComputedMonthAccumulatorRow, MONTHS_ORDER, MONTH_LABELS } from '../utils/calculations';
 import { PartitionsChart } from './PartitionsChart';
@@ -13,6 +13,7 @@ interface MonthAccordionProps {
   onDeleteSalaryConcept: (monthId: MonthId, id: string) => void;
   onAddBenefitConcept: (monthId: MonthId) => void;
   onDeleteBenefitConcept: (monthId: MonthId, id: string) => void;
+  onResetBenefitDeduccion: (monthId: MonthId, id: string) => void;
   onCopyMonthData: (fromMonthId: MonthId, toMonthId: MonthId) => void;
   onTriggerEditCell: (params: {
     monthId: MonthId;
@@ -34,6 +35,7 @@ export const MonthAccordion: React.FC<MonthAccordionProps> = ({
   onDeleteSalaryConcept,
   onAddBenefitConcept,
   onDeleteBenefitConcept,
+  onResetBenefitDeduccion,
   onCopyMonthData,
   onTriggerEditCell,
 }) => {
@@ -472,7 +474,44 @@ export const MonthAccordion: React.FC<MonthAccordionProps> = ({
                                         </button>
                                       </td>
                                       <td className="p-2.5 text-right font-mono font-semibold text-slate-800">
-                                        {r.deducciones.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                        {r.id === 'seguro_medico' ? (
+                                          <span>
+                                            {r.deducciones.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                          </span>
+                                        ) : (
+                                          <div className="inline-flex items-center justify-end gap-1.5">
+                                            {r.isDeduccionManual && (
+                                              <button
+                                                type="button"
+                                                onClick={() => onResetBenefitDeduccion(mId, r.id)}
+                                                className="text-amber-600 hover:text-amber-800 p-0.5 rounded hover:bg-amber-50 transition-colors cursor-pointer"
+                                                title="Restaurar cálculo automático (= Devengos)"
+                                              >
+                                                <RotateCcw className="w-3 h-3" />
+                                              </button>
+                                            )}
+                                            <button
+                                              type="button"
+                                              onClick={() => onTriggerEditCell({
+                                                monthId: mId,
+                                                type: 'benefit',
+                                                rowId: r.id,
+                                                field: 'deducciones',
+                                                label: `Deducciones (${r.name})`,
+                                                val: r.deducciones
+                                              })}
+                                              title={r.isDeduccionManual ? 'Deducción manual (clic para editar)' : 'Automática (= Devengos). Clic para editar'}
+                                              className={`inline-flex items-center gap-1 border-b border-dashed cursor-pointer focus:outline-none ${
+                                                r.isDeduccionManual
+                                                  ? 'text-amber-700 hover:text-amber-800 border-amber-500/60 font-bold'
+                                                  : 'text-slate-800 hover:text-blue-700 border-slate-300 hover:border-blue-500/40'
+                                              }`}
+                                            >
+                                              <span>{r.deducciones.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                              <Edit2 className={`w-3 h-3 ${r.isDeduccionManual ? 'text-amber-500' : 'text-slate-400'}`} />
+                                            </button>
+                                          </div>
+                                        )}
                                       </td>
                                       <td className="p-2.5 text-center">
                                         {!isSystem && (
