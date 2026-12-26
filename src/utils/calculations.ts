@@ -369,6 +369,8 @@ export interface ComputedYearResult {
     exenciones: {
       totalEstatal: number;
       totalAutonomico: number;
+      deduccionesDirectasEstatal: number;
+      deduccionesDirectasAutonomico: number;
       impuestosEstatal: number;
       impuestosAutonomico: number;
     };
@@ -485,27 +487,35 @@ export function computeYear(yearState: YearState): ComputedYearResult {
   const otrosBeneficios = yearState.otrosBeneficios;
   const totalIngresos = salarioBruto + otrosBeneficios;
 
-  // 2. Exenciones
+  // 2. Exenciones (base minimums multiplied by 1st bracket rate + direct quota deductions subtracted 1:1)
   const exemptions = yearState.taxExemptions;
+  const baseDynamicExemptions = exemptions.dynamicExemptions.filter((curr) => (curr.tipo ?? 'base') === 'base');
+  const cuotaDynamicDeductions = exemptions.dynamicExemptions.filter((curr) => curr.tipo === 'cuota');
+
   const totalExemptionsEstatal =
     exemptions.minimoPersonalEstatal +
     exemptions.descendientesEstatal +
     exemptions.ascendientesEstatal +
     exemptions.minusvaliasEstatal +
-    exemptions.dynamicExemptions.reduce((acc, curr) => acc + curr.estatal, 0);
+    baseDynamicExemptions.reduce((acc, curr) => acc + curr.estatal, 0);
 
   const totalExemptionsAutonomico =
     exemptions.minimoPersonalAutonomico +
     exemptions.descendientesAutonomico +
     exemptions.ascendientesAutonomico +
     exemptions.minusvaliasAutonomico +
-    exemptions.dynamicExemptions.reduce((acc, curr) => acc + curr.autonomico, 0);
+    baseDynamicExemptions.reduce((acc, curr) => acc + curr.autonomico, 0);
+
+  const deduccionesDirectasEstatal = cuotaDynamicDeductions.reduce((acc, curr) => acc + curr.estatal, 0);
+  const deduccionesDirectasAutonomico = cuotaDynamicDeductions.reduce((acc, curr) => acc + curr.autonomico, 0);
 
   const firstEstatalBracketRate = yearState.irpfStateBrackets[0]?.pct || 0;
   const firstRegionalBracketRate = yearState.irpfRegionalBrackets[0]?.pct || 0;
 
-  const exemptionTaxesEstatal = (totalExemptionsEstatal * firstEstatalBracketRate) / 100;
-  const exemptionTaxesAutonomico = (totalExemptionsAutonomico * firstRegionalBracketRate) / 100;
+  const exemptionTaxesEstatal =
+    (totalExemptionsEstatal * firstEstatalBracketRate) / 100 + deduccionesDirectasEstatal;
+  const exemptionTaxesAutonomico =
+    (totalExemptionsAutonomico * firstRegionalBracketRate) / 100 + deduccionesDirectasAutonomico;
 
   // 3. Base de Cotización
   const totalSSPctEmpleado = yearState.socialSecurityConfig.reduce((acc, curr) => acc + curr.pctEmpleado, 0);
@@ -615,6 +625,8 @@ export function computeYear(yearState: YearState): ComputedYearResult {
       exenciones: {
         totalEstatal: totalExemptionsEstatal,
         totalAutonomico: totalExemptionsAutonomico,
+        deduccionesDirectasEstatal,
+        deduccionesDirectasAutonomico,
         impuestosEstatal: exemptionTaxesEstatal,
         impuestosAutonomico: exemptionTaxesAutonomico,
       },

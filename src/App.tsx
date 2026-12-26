@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Settings, LayoutDashboard, Calculator, PiggyBank } from 'lucide-react';
-import { AppState, ActiveView, MonthId, EmployeeData, YearState, MonthState, InvestmentRow, TransferRow, ExpenseRow, AppSettings } from './types';
+import { AppState, ActiveView, MonthId, EmployeeData, YearState, MonthState, InvestmentRow, TransferRow, ExpenseRow, AppSettings, DynamicExemptionType } from './types';
 import { Header } from './components/Header';
 import { Sidenav } from './components/Sidenav';
 import { YearTabs } from './components/YearTabs';
@@ -523,6 +523,7 @@ export default function App() {
       name: 'Nueva desgravación',
       estatal: 0,
       autonomico: 0,
+      tipo: 'base' as DynamicExemptionType,
     };
     yrState.taxExemptions.dynamicExemptions = [...yrState.taxExemptions.dynamicExemptions, newEx];
     updateActiveYearState(yrState);
@@ -543,6 +544,21 @@ export default function App() {
     yrState.taxExemptions.dynamicExemptions = yrState.taxExemptions.dynamicExemptions.filter((e) => e.id !== id);
     updateActiveYearState(yrState);
     showToast('Deducción eliminada', 'success');
+  };
+
+  const handleUpdateDynamicExemption = (
+    id: string,
+    field: 'name' | 'estatal' | 'autonomico' | 'tipo',
+    val: string | number
+  ) => {
+    const yrState = { ...activeState };
+    yrState.taxExemptions.dynamicExemptions = yrState.taxExemptions.dynamicExemptions.map((dyn) => {
+      if (dyn.id === id) {
+        return { ...dyn, [field]: val };
+      }
+      return dyn;
+    });
+    updateActiveYearState(yrState);
   };
 
   // Floating Panel save handler
@@ -847,7 +863,7 @@ export default function App() {
                 onUpdateExemptions={() => {}}
                 onAddDynamicExemption={handleAddDynamicExemption}
                 onDeleteDynamicExemption={handleDeleteDynamicExemption}
-                onUpdateDynamicExemption={() => {}}
+                onUpdateDynamicExemption={handleUpdateDynamicExemption}
                 onTriggerEditCell={(params) => setEditingCell(params)}
                 onUpdateInversiones={handleUpdateInversiones}
               />

@@ -81,6 +81,8 @@ export interface TaxBracket {
   pct: number;
 }
 
+export type DynamicExemptionType = 'base' | 'cuota';
+
 export interface TaxExemptions {
   minimoPersonalEstatal: number;
   minimoPersonalAutonomico: number;
@@ -95,6 +97,7 @@ export interface TaxExemptions {
     name: string;
     estatal: number;
     autonomico: number;
+    tipo?: DynamicExemptionType; // 'base' (default, multiplied by 1st bracket %) or 'cuota' (direct tax deduction)
   }[];
 }
 

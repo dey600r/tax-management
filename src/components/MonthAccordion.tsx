@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, User, Plus, Trash2, Edit2, ShieldAlert, Copy, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, User, Plus, Trash2, Edit2, ShieldAlert, Copy, RotateCcw, HelpCircle } from 'lucide-react';
 import { MonthId, EmployeeData, MonthState } from '../types';
 import { ComputedMonthResult, ComputedMonthAccumulatorRow, MONTHS_ORDER, MONTH_LABELS } from '../utils/calculations';
 import { PartitionsChart } from './PartitionsChart';
@@ -565,9 +565,59 @@ export const MonthAccordion: React.FC<MonthAccordionProps> = ({
                               <tbody>
                                 {mComp.taxesRows.map((r) => {
                                   const isIrpf = r.id === 'irpf';
+                                  const isDesempleo = r.id === 'desempleo';
+                                  const isExtraMonth = mId === 'extra1' || mId === 'extra2';
                                   return (
                                     <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                                      <td className="p-2.5 font-sans font-medium text-slate-700">{r.name}</td>
+                                      <td className="p-2.5 font-sans font-medium text-slate-700">
+                                        {isIrpf ? (() => {
+                                          const seguroMedicoDevengos = mState.benefitConcepts.find((b) => b.id === 'seguro_medico')?.devengos || 0;
+                                          const fmt = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                          return (
+                                            <div className="inline-flex items-center gap-1.5 relative group">
+                                              <span>{r.name}</span>
+                                              <HelpCircle
+                                                className="w-3.5 h-3.5 text-slate-400 hover:text-blue-600 cursor-help transition-colors shrink-0"
+                                                aria-label="Fórmula de la Base IRPF"
+                                              />
+                                              <div className="absolute left-0 bottom-full mb-1.5 hidden group-hover:block z-50 w-72 p-2.5 bg-slate-900 text-white text-[11px] font-normal rounded-xl shadow-xl pointer-events-none normal-case tracking-normal text-left">
+                                                <span className="font-bold text-blue-300 block mb-1">Cálculo de la Base IRPF:</span>
+                                                <span className="text-slate-200 block leading-relaxed">
+                                                  TOTAL Salario Base + Seguro Médico (Devengos)
+                                                </span>
+                                                <span className="text-slate-400 font-mono text-[10px] block mt-1.5 pt-1.5 border-t border-slate-700/80">
+                                                  {fmt(mComp.salaryBaseTotalDevengos)} + ({fmt(seguroMedicoDevengos)}) = {fmt(r.base)} €
+                                                </span>
+                                              </div>
+                                            </div>
+                                          );
+                                        })() : isDesempleo ? (() => {
+                                          const seguroMedicoDevengos = mState.benefitConcepts.find((b) => b.id === 'seguro_medico')?.devengos || 0;
+                                          const fmt = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                          return (
+                                            <div className="inline-flex items-center gap-1.5 relative group">
+                                              <span>{r.name}</span>
+                                              <HelpCircle
+                                                className="w-3.5 h-3.5 text-slate-400 hover:text-blue-600 cursor-help transition-colors shrink-0"
+                                                aria-label="Fórmula de la Base de Seguridad Social"
+                                              />
+                                              <div className="absolute left-0 top-full mt-1.5 hidden group-hover:block z-50 w-80 p-2.5 bg-slate-900 text-white text-[11px] font-normal rounded-xl shadow-xl pointer-events-none normal-case tracking-normal text-left">
+                                                <span className="font-bold text-blue-300 block mb-1">Cálculo de la Base SS:</span>
+                                                <span className="text-slate-200 block leading-relaxed">
+                                                  (TOTAL Salario Base + TOTAL Beneficios) - Seguro Médico (Devengos) + Prorrata Extras
+                                                </span>
+                                                <span className="text-slate-400 font-mono text-[10px] block mt-1.5 pt-1.5 border-t border-slate-700/80">
+                                                  {isExtraMonth
+                                                    ? 'Paga extra: Base SS = 0,00 €'
+                                                    : `(${fmt(mComp.salaryBaseTotalDevengos)} + ${fmt(mComp.benefitsTotalDevengos)}) - (${fmt(seguroMedicoDevengos)}) + ${fmt(mComp.prorrataExtras)} = ${fmt(r.base)} €`}
+                                                </span>
+                                              </div>
+                                            </div>
+                                          );
+                                        })() : (
+                                          r.name
+                                        )}
+                                      </td>
                                       <td className="p-2.5 text-right font-mono text-slate-500">
                                         {r.base.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                       </td>

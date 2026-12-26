@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Settings, BarChart3, Plus, Trash2, Edit2, TrendingUp, Sparkles } from 'lucide-react';
-import { YearState, SocialSecurityConfigRow, TaxBracket, TaxExemptions, InvestmentRow } from '../types';
+import { YearState, SocialSecurityConfigRow, TaxBracket, TaxExemptions, InvestmentRow, DynamicExemptionType } from '../types';
 import { ComputedYearResult } from '../utils/calculations';
 import { AnnualResultsChart } from './AnnualResultsChart';
 import { SavingsBaseSection } from './SavingsBaseSection';
@@ -18,7 +18,7 @@ interface AnnualSummaryViewProps {
   onUpdateExemptions: (field: keyof Omit<TaxExemptions, 'dynamicExemptions'>, val: number) => void;
   onAddDynamicExemption: () => void;
   onDeleteDynamicExemption: (id: string) => void;
-  onUpdateDynamicExemption: (id: string, field: 'name' | 'estatal' | 'autonomico', val: string | number) => void;
+  onUpdateDynamicExemption: (id: string, field: 'name' | 'estatal' | 'autonomico' | 'tipo', val: string | number) => void;
   onTriggerEditCell: (params: {
     type: 'ss_config' | 'bracket_state' | 'bracket_regional' | 'otros_beneficios' | 'rendimiento_trabajo' | 'exemption' | 'exemption_dynamic';
     rowId: string;
@@ -36,6 +36,7 @@ export const AnnualSummaryView: React.FC<AnnualSummaryViewProps> = ({
   computedYear,
   onAddDynamicExemption,
   onDeleteDynamicExemption,
+  onUpdateDynamicExemption,
   onTriggerEditCell,
   onUpdateInversiones,
 }) => {
@@ -572,51 +573,82 @@ export const AnnualSummaryView: React.FC<AnnualSummaryViewProps> = ({
                         </td>
                       </tr>
 
-                      {/* Dynamic user added exemptions */}
-                      {taxExemptions.dynamicExemptions.map((dyn) => (
-                        <tr key={dyn.id} className="border-b border-slate-100 hover:bg-slate-50/50 group">
-                          <td className="p-2.5 text-slate-600 font-medium">
-                            <div className="flex items-center gap-1.5">
+                      {/* Dynamic user added exemptions / direct deductions */}
+                      {taxExemptions.dynamicExemptions.map((dyn) => {
+                        const rowTipo: DynamicExemptionType = dyn.tipo ?? 'base';
+                        const isCuota = rowTipo === 'cuota';
+                        return (
+                          <tr key={dyn.id} className="border-b border-slate-100 hover:bg-slate-50/50 group">
+                            <td className="p-2.5 text-slate-600 font-medium">
+                              <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'name', label: 'Nombre desgravación', val: dyn.name, isText: true })}
+                                    className="font-semibold text-slate-600 flex items-center gap-1 text-left focus:outline-none hover:text-blue-600 cursor-pointer"
+                                  >
+                                    <span className="underline decoration-dotted decoration-slate-400 leading-tight">{dyn.name}</span>
+                                    <Edit2 className="w-2.5 h-2.5 text-slate-400 opacity-0 group-hover:opacity-100" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteDynamicExemption(dyn.id)}
+                                    className="text-slate-400 hover:text-red-500 focus:outline-none opacity-0 group-hover:opacity-100 cursor-pointer"
+                                    title="Eliminar"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </button>
+                                </div>
+                                <select
+                                  value={rowTipo}
+                                  onChange={(e) => onUpdateDynamicExemption(dyn.id, 'tipo', e.target.value as DynamicExemptionType)}
+                                  className={`w-fit text-[10px] font-semibold rounded border px-1.5 py-0.5 cursor-pointer focus:outline-none focus:ring-1 ${
+                                    isCuota
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 focus:ring-emerald-500'
+                                      : 'bg-slate-50 text-slate-500 border-slate-200 focus:ring-blue-500'
+                                  }`}
+                                  title={
+                                    isCuota
+                                      ? 'Deducción directa: resta el 100% del importe a la cuota de IRPF'
+                                      : 'Mínimo / Base: se multiplica por el % del primer tramo'
+                                  }
+                                >
+                                  <option value="base">Mínimo / Base (%)</option>
+                                  <option value="cuota">Deducción directa (€)</option>
+                                </select>
+                              </div>
+                            </td>
+                            <td className="p-2.5 text-right font-mono text-slate-700">
                               <button
                                 type="button"
-                                onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'name', label: 'Nombre desgravación', val: dyn.name, isText: true })}
-                                className="font-semibold text-slate-600 flex items-center gap-1 text-left focus:outline-none hover:text-blue-600"
+                                onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'estatal', label: `Estatal (${dyn.name})`, val: dyn.estatal })}
+                                className={`inline-flex items-center gap-1 font-semibold border-b border-dashed cursor-pointer focus:outline-none ${
+                                  isCuota
+                                    ? 'text-emerald-700 hover:text-emerald-800 border-emerald-500/40'
+                                    : 'text-blue-600 hover:text-blue-700 border-blue-500/30'
+                                }`}
                               >
-                                <span className="underline decoration-dotted decoration-slate-400 leading-tight">{dyn.name}</span>
-                                <Edit2 className="w-2.5 h-2.5 text-slate-400 opacity-0 group-hover:opacity-100" />
+                                <span>{dyn.estatal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <Edit2 className="w-3 h-3 text-slate-400" />
                               </button>
+                            </td>
+                            <td className="p-2.5 text-right font-mono text-slate-700">
                               <button
                                 type="button"
-                                onClick={() => onDeleteDynamicExemption(dyn.id)}
-                                className="text-slate-400 hover:text-red-500 focus:outline-none opacity-0 group-hover:opacity-100 cursor-pointer"
-                                title="Eliminar"
+                                onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'autonomico', label: `Autonómico (${dyn.name})`, val: dyn.autonomico })}
+                                className={`inline-flex items-center gap-1 font-semibold border-b border-dashed cursor-pointer focus:outline-none ${
+                                  isCuota
+                                    ? 'text-emerald-700 hover:text-emerald-800 border-emerald-500/40'
+                                    : 'text-blue-600 hover:text-blue-700 border-blue-500/30'
+                                }`}
                               >
-                                <Trash2 className="w-3 h-3" />
+                                <span>{dyn.autonomico.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <Edit2 className="w-3 h-3 text-slate-400" />
                               </button>
-                            </div>
-                          </td>
-                          <td className="p-2.5 text-right font-mono text-slate-700">
-                            <button
-                              type="button"
-                              onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'estatal', label: `Estatal (${dyn.name})`, val: dyn.estatal })}
-                              className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-700 border-b border-dashed border-blue-500/30 cursor-pointer focus:outline-none"
-                            >
-                              <span>{dyn.estatal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                              <Edit2 className="w-3 h-3 text-slate-400" />
-                            </button>
-                          </td>
-                          <td className="p-2.5 text-right font-mono text-slate-700">
-                            <button
-                              type="button"
-                              onClick={() => onTriggerEditCell({ type: 'exemption_dynamic', rowId: dyn.id, field: 'autonomico', label: `Autonómico (${dyn.name})`, val: dyn.autonomico })}
-                              className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-700 border-b border-dashed border-blue-500/30 cursor-pointer focus:outline-none"
-                            >
-                              <span>{dyn.autonomico.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                              <Edit2 className="w-3 h-3 text-slate-400" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                     <tfoot>
                       <tr className="bg-slate-50 font-bold border-t border-slate-200 text-slate-800">
@@ -628,6 +660,17 @@ export const AnnualSummaryView: React.FC<AnnualSummaryViewProps> = ({
                           {annualSummary.exenciones.totalAutonomico.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
                         </td>
                       </tr>
+                      {(annualSummary.exenciones.deduccionesDirectasEstatal !== 0 || annualSummary.exenciones.deduccionesDirectasAutonomico !== 0) && (
+                        <tr className="bg-emerald-50/50 font-bold border-t border-slate-200 text-emerald-800">
+                          <td className="p-2.5">DEDUCCIONES DIRECTAS (Cuota)</td>
+                          <td className="p-2.5 text-right font-mono">
+                            {annualSummary.exenciones.deduccionesDirectasEstatal.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+                          </td>
+                          <td className="p-2.5 text-right font-mono">
+                            {annualSummary.exenciones.deduccionesDirectasAutonomico.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+                          </td>
+                        </tr>
+                      )}
                       <tr className="bg-blue-50/50 font-bold border-t border-slate-200 text-blue-800">
                         <td className="p-2.5">IMPUESTOS EXENTOS (Ahorro)</td>
                         <td className="p-2.5 text-right font-mono">

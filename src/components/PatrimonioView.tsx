@@ -981,7 +981,25 @@ export const PatrimonioView: React.FC<PatrimonioViewProps> = ({
                 <tr className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                   <th className="py-3 px-3.5 w-[25%]">CUENTA</th>
                   <th className="py-3 px-3 w-[15%]">CLASIFICACIÓN</th>
-                  <th className="py-3 px-3 text-right w-[15%]">AHORRO (€)</th>
+                  <th className="py-3 px-3 text-right w-[15%]">
+                    <div className="inline-flex items-center justify-end gap-1 relative group">
+                      <span>AHORRO (€)</span>
+                      <HelpCircle
+                        className="w-3.5 h-3.5 text-slate-400 hover:text-blue-600 cursor-help transition-colors shrink-0"
+                        aria-label="Origen de la columna Ahorro"
+                      />
+                      <div className="absolute right-0 top-full mt-1.5 hidden group-hover:block z-50 w-72 p-2.5 bg-slate-900 text-white text-[11px] font-normal rounded-xl shadow-xl pointer-events-none normal-case tracking-normal text-left">
+                        <span className="font-bold text-blue-300 block mb-1">Origen y cálculo:</span>
+                        <span className="text-slate-200 block leading-relaxed">
+                          Suma automática de todos los <span className="font-semibold text-white">importes</span> (de todos los meses y años) registrados en la tabla{' '}
+                          <span className="font-semibold text-white">2. Registro y control de gastos mensuales</span> con clasificación{' '}
+                          <span className="font-semibold text-emerald-300">Ahorro</span> o{' '}
+                          <span className="font-semibold text-emerald-300">Inversión</span>, agrupados por{' '}
+                          <span className="font-semibold text-white">Cuenta Destino</span>.
+                        </span>
+                      </div>
+                    </div>
+                  </th>
                   <th className="py-3 px-3 text-right w-[15%]">ANUAL (€)</th>
                   <th className="py-3 px-3 text-right w-[15%]">INCREMENTO ANUAL (€)</th>
                   <th className="py-3 px-3 text-right w-[15%]">INTERÉS COMPUESTO (€)</th>
