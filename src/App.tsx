@@ -10,8 +10,10 @@ import { FloatingEditPanel } from './components/FloatingEditPanel';
 import { DashboardView, DashboardYearSummary } from './components/DashboardView';
 import { SavingsExpensesView } from './components/SavingsExpensesView';
 import { PatrimonioView, DEFAULT_PATRIMONIO_ITEMS } from './components/PatrimonioView';
+import { HipotecaView, DEFAULT_HIPOTECA_STATE } from './components/HipotecaView';
+import { getMergedGastosMensuales, getMergedGastosCompra } from './components/HipotecaGastosSection';
 import { SettingsModal } from './components/SettingsModal';
-import { PatrimonioState } from './types';
+import { PatrimonioState, HipotecaState } from './types';
 import { createDefaultYearState, computeYear, MONTH_LABELS } from './utils/calculations';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -69,19 +71,25 @@ export default function App() {
         inflacion: 2.0,
         items: DEFAULT_PATRIMONIO_ITEMS,
       },
+      hipoteca: DEFAULT_HIPOTECA_STATE,
     };
   });
 
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [editingCell, setEditingCell] = useState<{
-    type: 'ss_config' | 'bracket_state' | 'bracket_regional' | 'otros_beneficios' | 'rendimiento_trabajo' | 'exemption' | 'exemption_dynamic' | 'salary' | 'benefit' | 'tax_empl' | 'tax_comp';
+    type: 'ss_config' | 'bracket_state' | 'bracket_regional' | 'otros_beneficios' | 'rendimiento_trabajo' | 'exemption' | 'exemption_dynamic' | 'salary' | 'benefit' | 'tax_empl' | 'tax_comp' | 'hipoteca' | 'hipoteca_gasto_mensual' | 'hipoteca_gasto_compra' | 'hipoteca_adelanto_cuota';
     monthId?: MonthId;
     rowId: string;
     field: string;
     label: string;
     val: string | number;
     isText?: boolean;
+    inputType?: 'number' | 'text' | 'date';
+    fieldName?: string;
+    allowEmpty?: boolean;
+    min?: number;
+    max?: number;
     bracketIdx?: number;
   } | null>(null);
 
@@ -566,6 +574,122 @@ export default function App() {
     if (!editingCell) return;
 
     const { type, monthId, rowId, field, bracketIdx } = editingCell;
+
+    if (type === 'hipoteca') {
+      const hipotecaField = field as keyof HipotecaState;
+      const parsedVal =
+        hipotecaField === 'fechaNacimiento'
+          ? String(newValue)
+          : newValue === '' || newValue === null
+            ? null
+            : Number(newValue);
+
+      setAppState((prev) => ({
+        ...prev,
+        hipoteca: {
+          ...DEFAULT_HIPOTECA_STATE,
+          ...(prev.hipoteca || {}),
+          [hipotecaField]: parsedVal,
+        },
+      }));
+      setEditingCell(null);
+      showToast('Datos actualizados correctamente', 'success');
+      return;
+    }
+
+    if (type === 'hipoteca_gasto_mensual') {
+      setAppState((prev) => {
+        const currentHipoteca = {
+          ...DEFAULT_HIPOTECA_STATE,
+          ...(prev.hipoteca || {}),
+        };
+        const currentRows = getMergedGastosMensuales(currentHipoteca.gastosMensuales);
+        const updatedRows = currentRows.map((row) => {
+          if (row.id !== rowId) return row;
+          if (field === 'concepto') {
+            return { ...row, concepto: String(newValue) };
+          }
+          return {
+            ...row,
+            gasto: newValue === '' || newValue === null ? null : Number(newValue),
+          };
+        });
+        return {
+          ...prev,
+          hipoteca: {
+            ...currentHipoteca,
+            gastosMensuales: updatedRows,
+          },
+        };
+      });
+      setEditingCell(null);
+      showToast('Datos actualizados correctamente', 'success');
+      return;
+    }
+
+    if (type === 'hipoteca_gasto_compra') {
+      setAppState((prev) => {
+        const currentHipoteca = {
+          ...DEFAULT_HIPOTECA_STATE,
+          ...(prev.hipoteca || {}),
+        };
+        const currentRows = getMergedGastosCompra(currentHipoteca.gastosCompra);
+        const updatedRows = currentRows.map((row) => {
+          if (row.id !== rowId) return row;
+          if (field === 'concepto') {
+            return { ...row, concepto: String(newValue) };
+          }
+          return {
+            ...row,
+            porcentaje: newValue === '' || newValue === null ? null : Number(newValue),
+          };
+        });
+        return {
+          ...prev,
+          hipoteca: {
+            ...currentHipoteca,
+            gastosCompra: updatedRows,
+          },
+        };
+      });
+      setEditingCell(null);
+      showToast('Datos actualizados correctamente', 'success');
+      return;
+    }
+
+    if (type === 'hipoteca_adelanto_cuota') {
+      const mes = Number(rowId);
+      setAppState((prev) => {
+        const currentHipoteca = {
+          ...DEFAULT_HIPOTECA_STATE,
+          ...(prev.hipoteca || {}),
+        };
+        const updatedAdelantos: Record<number, number> = {
+          ...(currentHipoteca.adelantosCuota || {}),
+        };
+        if (newValue === '' || newValue === null || Number(newValue) === 0) {
+          delete updatedAdelantos[mes];
+        } else {
+          const parsed = Number(newValue);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            updatedAdelantos[mes] = parsed;
+          } else {
+            delete updatedAdelantos[mes];
+          }
+        }
+        return {
+          ...prev,
+          hipoteca: {
+            ...currentHipoteca,
+            adelantosCuota: updatedAdelantos,
+          },
+        };
+      });
+      setEditingCell(null);
+      showToast('Adelanto actualizado correctamente', 'success');
+      return;
+    }
+
     const yrState = { ...activeState };
 
     switch (type) {
@@ -701,6 +825,111 @@ export default function App() {
     items: DEFAULT_PATRIMONIO_ITEMS,
   };
 
+  const hipotecaState: HipotecaState = {
+    ...DEFAULT_HIPOTECA_STATE,
+    ...(appState.hipoteca || {}),
+    gastosMensuales: getMergedGastosMensuales(appState.hipoteca?.gastosMensuales),
+    gastosCompra: getMergedGastosCompra(appState.hipoteca?.gastosCompra),
+  };
+
+  const handleAddGastoMensual = () => {
+    const newId = 'gm_custom_' + Date.now();
+    setAppState((prev) => {
+      const currentHipoteca = {
+        ...DEFAULT_HIPOTECA_STATE,
+        ...(prev.hipoteca || {}),
+      };
+      const currentRows = getMergedGastosMensuales(currentHipoteca.gastosMensuales);
+      return {
+        ...prev,
+        hipoteca: {
+          ...currentHipoteca,
+          gastosMensuales: [
+            ...currentRows,
+            { id: newId, concepto: 'Nuevo gasto', gasto: null, isFixed: false },
+          ],
+        },
+      };
+    });
+    setEditingCell({
+      type: 'hipoteca_gasto_mensual',
+      rowId: newId,
+      field: 'concepto',
+      label: 'Concepto (Gastos mensuales)',
+      val: 'Nuevo gasto',
+      isText: true,
+      inputType: 'text',
+      fieldName: 'Concepto',
+    });
+  };
+
+  const handleDeleteGastoMensual = (id: string) => {
+    setAppState((prev) => {
+      const currentHipoteca = {
+        ...DEFAULT_HIPOTECA_STATE,
+        ...(prev.hipoteca || {}),
+      };
+      const currentRows = getMergedGastosMensuales(currentHipoteca.gastosMensuales);
+      return {
+        ...prev,
+        hipoteca: {
+          ...currentHipoteca,
+          gastosMensuales: currentRows.filter((r) => r.isFixed || r.id !== id),
+        },
+      };
+    });
+    showToast('Fila eliminada', 'success');
+  };
+
+  const handleAddGastoCompra = () => {
+    const newId = 'gc_custom_' + Date.now();
+    setAppState((prev) => {
+      const currentHipoteca = {
+        ...DEFAULT_HIPOTECA_STATE,
+        ...(prev.hipoteca || {}),
+      };
+      const currentRows = getMergedGastosCompra(currentHipoteca.gastosCompra);
+      return {
+        ...prev,
+        hipoteca: {
+          ...currentHipoteca,
+          gastosCompra: [
+            ...currentRows,
+            { id: newId, concepto: 'Nuevo gasto', porcentaje: null, isFixed: false },
+          ],
+        },
+      };
+    });
+    setEditingCell({
+      type: 'hipoteca_gasto_compra',
+      rowId: newId,
+      field: 'concepto',
+      label: 'Concepto (Gastos)',
+      val: 'Nuevo gasto',
+      isText: true,
+      inputType: 'text',
+      fieldName: 'Concepto',
+    });
+  };
+
+  const handleDeleteGastoCompra = (id: string) => {
+    setAppState((prev) => {
+      const currentHipoteca = {
+        ...DEFAULT_HIPOTECA_STATE,
+        ...(prev.hipoteca || {}),
+      };
+      const currentRows = getMergedGastosCompra(currentHipoteca.gastosCompra);
+      return {
+        ...prev,
+        hipoteca: {
+          ...currentHipoteca,
+          gastosCompra: currentRows.filter((r) => r.isFixed || r.id !== id),
+        },
+      };
+    });
+    showToast('Fila eliminada', 'success');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       
@@ -804,6 +1033,39 @@ export default function App() {
             yearStates={appState.yearStates}
           />
 
+        ) : appState.activeView === 'hipoteca' ? (
+
+          /* Hipoteca View */
+          <HipotecaView
+            hipotecaState={hipotecaState}
+            patrimonioState={patrimonioState}
+            yearStates={appState.yearStates}
+            onTriggerEditCell={(params) => setEditingCell({ ...params, type: 'hipoteca', rowId: params.field })}
+            onTriggerEditGastoCell={(params) =>
+              setEditingCell({
+                ...params,
+                isText: params.inputType === 'text',
+              })
+            }
+            onAddGastoMensual={handleAddGastoMensual}
+            onDeleteGastoMensual={handleDeleteGastoMensual}
+            onAddGastoCompra={handleAddGastoCompra}
+            onDeleteGastoCompra={handleDeleteGastoCompra}
+            onTriggerEditAdelanto={({ mes, label, val }) =>
+              setEditingCell({
+                type: 'hipoteca_adelanto_cuota',
+                rowId: String(mes),
+                field: 'adelanto',
+                label,
+                val,
+                inputType: 'number',
+                fieldName: 'Adelanto (€)',
+                min: 0,
+                allowEmpty: true,
+              })
+            }
+          />
+
         ) : (
           
           /* Main Workspace - Multi exercise accounting and monthly payroll logs */
@@ -878,9 +1140,19 @@ export default function App() {
           isOpen={true}
           title={`Modificar Celda`}
           subtitle={editingCell.label}
-          fieldName={editingCell.isText ? 'Texto' : 'Valor numérico'}
+          fieldName={
+            editingCell.fieldName ||
+            (editingCell.inputType === 'date'
+              ? 'Fecha'
+              : editingCell.isText
+                ? 'Texto'
+                : 'Valor numérico')
+          }
           initialValue={editingCell.val}
-          inputType={editingCell.isText ? 'text' : 'number'}
+          inputType={editingCell.inputType || (editingCell.isText ? 'text' : 'number')}
+          min={editingCell.min}
+          max={editingCell.max}
+          allowEmpty={editingCell.allowEmpty}
           onSave={handleSaveFloatingPanel}
           onClose={() => setEditingCell(null)}
         />

@@ -1,4 +1,4 @@
-export type ActiveView = 'dashboard' | 'cuenta-anual' | 'ahorros-gastos' | 'patrimonio';
+export type ActiveView = 'dashboard' | 'cuenta-anual' | 'ahorros-gastos' | 'patrimonio' | 'hipoteca';
 
 export type PatrimonioTipo = 'Pasivos' | 'Activos';
 export type PatrimonioTipoCuenta = 'CUENTAS ES' | 'CRIPTO' | 'VALORES EXT' | 'CUENTAS EXT';
@@ -164,6 +164,34 @@ export interface AppSettings {
   clasificaciones: MasterItem[];
 }
 
+export interface HipotecaGastoMensualRow {
+  id: string;
+  concepto: string;
+  gasto: number | null;
+  isFixed?: boolean;
+}
+
+export interface HipotecaGastoCompraRow {
+  id: string;
+  concepto: string;
+  porcentaje: number | null;
+  isFixed?: boolean;
+}
+
+export interface HipotecaState {
+  precioInmueble: number | null;
+  ahorroDeseado: number | null;
+  fechaNacimiento: string; // YYYY-MM-DD
+  plazos: number | null;
+  tiposInteres: number | null; // percentage, e.g. 3.5 for 3.5%
+  amortizacionParcialDatos: number | null;
+  amortizacionParcialCuotas: number | null;
+  inflaccion: number | null; // percentage, e.g. 2 for 2%
+  gastosMensuales?: HipotecaGastoMensualRow[];
+  gastosCompra?: HipotecaGastoCompraRow[];
+  adelantosCuota?: Record<number, number>;
+}
+
 export interface AppState {
   years: number[];
   activeYear: number;
@@ -171,4 +199,5 @@ export interface AppState {
   yearStates: Record<number, YearState>;
   settings?: AppSettings;
   patrimonio?: PatrimonioState;
+  hipoteca?: HipotecaState;
 }

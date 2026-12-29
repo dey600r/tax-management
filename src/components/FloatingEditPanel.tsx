@@ -7,9 +7,10 @@ interface FloatingEditPanelProps {
   subtitle?: string;
   fieldName: string;
   initialValue: string | number;
-  inputType?: 'number' | 'text';
+  inputType?: 'number' | 'text' | 'date';
   min?: number;
   max?: number;
+  allowEmpty?: boolean;
   onSave: (value: string | number) => void;
   onClose: () => void;
 }
@@ -23,14 +24,17 @@ export const FloatingEditPanel: React.FC<FloatingEditPanelProps> = ({
   inputType = 'number',
   min,
   max,
+  allowEmpty = false,
   onSave,
   onClose,
 }) => {
   const [value, setValue] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setValue(initialValue.toString());
+      setValue(initialValue === null || initialValue === undefined ? '' : initialValue.toString());
+      setError(null);
     }
   }, [isOpen, initialValue]);
 
@@ -38,24 +42,51 @@ export const FloatingEditPanel: React.FC<FloatingEditPanelProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
     if (inputType === 'number') {
+      if (value.trim() === '') {
+        if (allowEmpty) {
+          onSave('');
+          onClose();
+          return;
+        }
+        setError('Por favor, introduce un número válido.');
+        return;
+      }
       const num = parseFloat(value);
       if (isNaN(num)) {
-        alert('Por favor, introduce un número válido.');
+        setError('Por favor, introduce un número válido.');
         return;
       }
       if (min !== undefined && num < min) {
-        alert(`El valor mínimo permitido es ${min}.`);
+        setError(`El valor mínimo permitido es ${min}.`);
         return;
       }
       if (max !== undefined && num > max) {
-        alert(`El valor máximo permitido es ${max}.`);
+        setError(`El valor máximo permitido es ${max}.`);
         return;
       }
       onSave(num);
+    } else if (inputType === 'date') {
+      if (!value.trim()) {
+        if (allowEmpty) {
+          onSave('');
+          onClose();
+          return;
+        }
+        setError('Por favor, selecciona una fecha válida.');
+        return;
+      }
+      onSave(value.trim());
     } else {
       if (!value.trim()) {
-        alert('El texto no puede estar vacío.');
+        if (allowEmpty) {
+          onSave('');
+          onClose();
+          return;
+        }
+        setError('El texto no puede estar vacío.');
         return;
       }
       onSave(value.trim());
@@ -73,6 +104,7 @@ export const FloatingEditPanel: React.FC<FloatingEditPanelProps> = ({
             {subtitle && <p className="text-xs text-slate-400 font-medium">{subtitle}</p>}
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="text-slate-400 hover:text-white transition-colors cursor-pointer focus:outline-none p-1 hover:bg-slate-800 rounded"
             id="btn-close-floating-panel"
@@ -88,13 +120,21 @@ export const FloatingEditPanel: React.FC<FloatingEditPanelProps> = ({
               {fieldName}
             </label>
             <input
-              type={inputType === 'number' ? 'number' : 'text'}
+              type={inputType}
               step={inputType === 'number' ? 'any' : undefined}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => {
+                setValue(e.target.value);
+                if (error) setError(null);
+              }}
               autoFocus
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 font-sans shadow-2xs"
+              className={`w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs ${
+                inputType === 'number' ? 'font-mono tabular-nums' : 'font-sans'
+              }`}
             />
+            {error && (
+              <p className="text-xs font-medium text-rose-600">{error}</p>
+            )}
           </div>
 
           {/* Action buttons */}
