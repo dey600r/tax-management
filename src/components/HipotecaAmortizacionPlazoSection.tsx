@@ -202,11 +202,12 @@ export const HipotecaAmortizacionPlazoSection: React.FC<HipotecaAmortizacionPlaz
   // Same color thresholds as Hipoteca sin amortizaciones
   const cuotaMensualStatus = (() => {
     if (cuotaMensualPlazo === null) {
-      return { textClass: 'text-slate-400', rangeNote: '' };
+      return { textClass: 'text-slate-400', headerTextClass: 'text-slate-400', rangeNote: '' };
     }
     if (salarioMedioMensualCuotas === null) {
       return {
         textClass: 'text-slate-800',
+        headerTextClass: 'text-white',
         rangeNote: 'Sin salario medio mensual vinculado para calcular rangos.',
       };
     }
@@ -215,17 +216,20 @@ export const HipotecaAmortizacionPlazoSection: React.FC<HipotecaAmortizacionPlaz
     if (cuotaMensualPlazo > high) {
       return {
         textClass: 'text-rose-600',
+        headerTextClass: 'text-rose-300',
         rangeNote: `Rango: rojo (> ${formatCurrency(high)}, 40 % de salario cuotas)`,
       };
     }
     if (cuotaMensualPlazo >= low) {
       return {
         textClass: 'text-amber-600',
+        headerTextClass: 'text-amber-300',
         rangeNote: `Rango: naranja (${formatCurrency(low)} – ${formatCurrency(high)}, 30 – 40 % de salario cuotas)`,
       };
     }
     return {
       textClass: 'text-emerald-700',
+      headerTextClass: 'text-emerald-300',
       rangeNote: `Rango: verde (< ${formatCurrency(low)}, 30 % de salario cuotas)`,
     };
   })();
@@ -313,51 +317,51 @@ export const HipotecaAmortizacionPlazoSection: React.FC<HipotecaAmortizacionPlaz
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-controls="hipoteca-amortizacion-plazo-content"
-        className="w-full px-5 py-3.5 bg-slate-50/70 hover:bg-slate-100/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+        className="w-full px-5 py-4 bg-slate-900 hover:bg-slate-800 text-white transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <CalendarClock className="w-4 h-4 text-slate-500 shrink-0" />
+          <CalendarClock className="w-5 h-5 text-blue-400 shrink-0" />
           <h3
             id="hipoteca-amortizacion-plazo-title"
-            className="text-sm font-bold tracking-wide text-slate-800 whitespace-nowrap"
+            className="text-sm font-bold tracking-wide text-white whitespace-nowrap"
           >
             Amortizacion reduccion plazo
           </h3>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-          <div className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
+          <div className="text-xs text-slate-300 flex items-center gap-2 flex-wrap">
             <span>
               Cuota media:{' '}
               <span
-                className={`font-mono tabular-nums font-semibold ${cuotaMensualStatus.textClass}`}
+                className={`font-mono tabular-nums font-semibold ${cuotaMensualStatus.headerTextClass}`}
                 title={cuotaMensualStatus.rangeNote || undefined}
               >
                 {cuotaMensualPlazo !== null ? formatCurrency(cuotaMensualPlazo) : '—'}
               </span>
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
             <span>
               Meses:{' '}
-              <span className="font-mono tabular-nums font-semibold text-slate-800">
+              <span className="font-mono tabular-nums font-semibold text-white">
                 {canCalculateSchedule && nMonths !== null
                   ? `${generatedMonthlyRowsCount} / ${nMonths}`
                   : '—'}
               </span>
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
             <span>
               Ahorro:{' '}
-              <span className="font-mono tabular-nums font-semibold text-slate-800">
+              <span className="font-mono tabular-nums font-semibold text-white">
                 {ahorroIntereses !== null ? formatCurrency(ahorroIntereses) : '—'}
               </span>
             </span>
           </div>
-          <span className="text-slate-400 shrink-0">
+          <span className="shrink-0">
             {isOpen ? (
-              <ChevronUp className="w-5 h-5" />
+              <ChevronUp className="w-5 h-5 text-blue-400" />
             ) : (
-              <ChevronDown className="w-5 h-5" />
+              <ChevronDown className="w-5 h-5 text-slate-400" />
             )}
           </span>
         </div>

@@ -156,6 +156,7 @@ export const HipotecaGastosSection: React.FC<HipotecaGastosSectionProps> = ({
     if (salarioMedioMensualCuotas === null) {
       return {
         textClass: 'text-slate-900',
+        headerTextClass: 'text-white',
         rangeNote: 'Sin salario medio mensual vinculado para calcular rangos.',
       };
     }
@@ -164,17 +165,20 @@ export const HipotecaGastosSection: React.FC<HipotecaGastosSectionProps> = ({
     if (totalGastosMensuales > high) {
       return {
         textClass: 'text-rose-600',
+        headerTextClass: 'text-rose-300',
         rangeNote: `Rango: rojo (> ${formatCurrency(high)}, 5 % de salario cuotas)`,
       };
     }
     if (totalGastosMensuales >= low) {
       return {
         textClass: 'text-amber-600',
+        headerTextClass: 'text-amber-300',
         rangeNote: `Rango: naranja (${formatCurrency(low)} – ${formatCurrency(high)}, 4 – 5 % de salario cuotas)`,
       };
     }
     return {
       textClass: 'text-emerald-700',
+      headerTextClass: 'text-emerald-300',
       rangeNote: `Rango: verde (< ${formatCurrency(low)}, 4 % de salario cuotas)`,
     };
   })();
@@ -183,24 +187,27 @@ export const HipotecaGastosSection: React.FC<HipotecaGastosSectionProps> = ({
   // < 0.3x verde, 0.3x–0.4x naranja, > 0.4x rojo
   const gastosCompraStatus = (() => {
     if (totalGastosCompra === null) {
-      return { textClass: 'text-slate-400 font-normal', rangeNote: '' };
+      return { textClass: 'text-slate-400 font-normal', headerTextClass: 'text-slate-400 font-normal', rangeNote: '' };
     }
     const low = ahorroDisponible * 0.3;
     const high = ahorroDisponible * 0.4;
     if (totalGastosCompra > high) {
       return {
         textClass: 'text-rose-600',
+        headerTextClass: 'text-rose-300',
         rangeNote: `Rango: rojo (> ${formatCurrency(high)}, 0,4 × ahorro disponible)`,
       };
     }
     if (totalGastosCompra >= low) {
       return {
         textClass: 'text-amber-600',
+        headerTextClass: 'text-amber-300',
         rangeNote: `Rango: naranja (${formatCurrency(low)} – ${formatCurrency(high)}, 0,3 – 0,4 × ahorro disponible)`,
       };
     }
     return {
       textClass: 'text-emerald-700',
+      headerTextClass: 'text-emerald-300',
       rangeNote: `Rango: verde (< ${formatCurrency(low)}, 0,3 × ahorro disponible)`,
     };
   })();
@@ -227,45 +234,45 @@ export const HipotecaGastosSection: React.FC<HipotecaGastosSectionProps> = ({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-controls="hipoteca-gastos-comisiones-content"
-        className="w-full px-5 py-3.5 bg-slate-50/70 hover:bg-slate-100/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+        className="w-full px-5 py-4 bg-slate-900 hover:bg-slate-800 text-white transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-400"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <Receipt className="w-4 h-4 text-slate-500 shrink-0" />
+          <Receipt className="w-5 h-5 text-blue-400 shrink-0" />
           <h3
             id="hipoteca-gastos-comisiones-title"
-            className="text-sm font-bold tracking-wide text-slate-800 whitespace-nowrap"
+            className="text-sm font-bold tracking-wide text-white whitespace-nowrap"
           >
             Gastos y Comisiones
           </h3>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-          <div className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
+          <div className="text-xs text-slate-300 flex items-center gap-2 flex-wrap">
             <span>
               Mensuales:{' '}
               <span
-                className={`font-mono tabular-nums font-semibold ${gastosMensualesStatus.textClass}`}
+                className={`font-mono tabular-nums font-semibold ${gastosMensualesStatus.headerTextClass}`}
                 title={gastosMensualesStatus.rangeNote || undefined}
               >
                 {formatCurrency(totalGastosMensuales)}
               </span>
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
             <span>
               Gastos:{' '}
               <span
-                className={`font-mono tabular-nums font-semibold ${gastosCompraStatus.textClass}`}
+                className={`font-mono tabular-nums font-semibold ${gastosCompraStatus.headerTextClass}`}
                 title={gastosCompraStatus.rangeNote || undefined}
               >
                 {totalGastosCompra !== null ? formatCurrency(totalGastosCompra) : '—'}
               </span>
-              <span className="font-mono tabular-nums text-slate-500 ml-1">
+              <span className="font-mono tabular-nums text-slate-400 ml-1">
                 ({formatPercentValue(totalPorcentajeCompra)})
               </span>
             </span>
           </div>
-          <span className="text-slate-400 shrink-0">
-            {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <span className="shrink-0">
+            {isOpen ? <ChevronUp className="w-5 h-5 text-blue-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
           </span>
         </div>
       </button>

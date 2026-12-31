@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Calculator, PiggyBank, Landmark, Home, X } from 'lucide-react';
+import { LayoutDashboard, Calculator, PiggyBank, Landmark, Home, TrendingUp, X } from 'lucide-react';
 import { ActiveView } from '../types';
 
 interface SidenavProps {
@@ -122,6 +122,19 @@ export const Sidenav: React.FC<SidenavProps> = ({
           >
             <Home className="w-5 h-5" />
             <span>Hipoteca</span>
+          </button>
+
+          <button
+            id="sidenav-item-inversiones"
+            onClick={() => handleItemClick('inversiones')}
+            className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-bold transition-all text-left cursor-pointer focus:outline-none ${
+              activeView === 'inversiones'
+                ? 'bg-slate-800 text-white border-l-4 border-l-blue-600 rounded-r-lg'
+                : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 rounded-lg'
+            }`}
+          >
+            <TrendingUp className="w-5 h-5" />
+            <span>Inversiones</span>
           </button>
         </nav>
 

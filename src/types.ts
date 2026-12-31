@@ -1,4 +1,4 @@
-export type ActiveView = 'dashboard' | 'cuenta-anual' | 'ahorros-gastos' | 'patrimonio' | 'hipoteca';
+export type ActiveView = 'dashboard' | 'cuenta-anual' | 'ahorros-gastos' | 'patrimonio' | 'hipoteca' | 'inversiones';
 
 export type PatrimonioTipo = 'Pasivos' | 'Activos';
 export type PatrimonioTipoCuenta = 'CUENTAS ES' | 'CRIPTO' | 'VALORES EXT' | 'CUENTAS EXT';
@@ -184,12 +184,32 @@ export interface HipotecaState {
   fechaNacimiento: string; // YYYY-MM-DD
   plazos: number | null;
   tiposInteres: number | null; // percentage, e.g. 3.5 for 3.5%
-  amortizacionParcialDatos: number | null;
-  amortizacionParcialCuotas: number | null;
   inflaccion: number | null; // percentage, e.g. 2 for 2%
   gastosMensuales?: HipotecaGastoMensualRow[];
   gastosCompra?: HipotecaGastoCompraRow[];
   adelantosCuota?: Record<number, number>;
+}
+
+export type InversionOperacionTipo = 'Compra' | 'Venta';
+
+export interface InversionOperacionRow {
+  id: string;
+  empresa: string;
+  plataforma: string;
+  bolsa: string;
+  operacion: InversionOperacionTipo;
+  precioUsd: number | null;
+  cantidad: number | null;
+  cambio: number | null;
+  fecha: string; // YYYY-MM-DD
+  costeAutoFX: number | null;
+  transacciones: number | null;
+}
+
+export interface InversionesState {
+  beneficioEstimado: number; // percentage, e.g. 10 for 10%
+  tipoCambioEstimado: number; // USD per 1 EUR, e.g. 1.2
+  operaciones: InversionOperacionRow[];
 }
 
 export interface AppState {
@@ -200,4 +220,5 @@ export interface AppState {
   settings?: AppSettings;
   patrimonio?: PatrimonioState;
   hipoteca?: HipotecaState;
+  inversiones?: InversionesState;
 }

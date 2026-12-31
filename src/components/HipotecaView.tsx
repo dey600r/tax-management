@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Home, HelpCircle, AlertCircle, Edit2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Home, HelpCircle, AlertCircle, Edit2, ChevronDown, ChevronUp, Banknote, Wallet, TrendingUp, PiggyBank, Layers } from 'lucide-react';
 import { HipotecaState, PatrimonioState, YearState } from '../types';
 import { computeYear, MONTHS_ORDER } from '../utils/calculations';
 import {
@@ -22,8 +22,6 @@ export const DEFAULT_HIPOTECA_STATE: HipotecaState = {
   fechaNacimiento: '',
   plazos: null,
   tiposInteres: null,
-  amortizacionParcialDatos: null,
-  amortizacionParcialCuotas: null,
   inflaccion: null,
   gastosMensuales: DEFAULT_GASTOS_MENSUALES,
   gastosCompra: DEFAULT_GASTOS_COMPRA,
@@ -666,44 +664,73 @@ export const HipotecaView: React.FC<HipotecaViewProps> = ({
         )}
       </div>
 
-      {/* Subtle linked source summary */}
-      <section className="pt-2">
-        <h4 className="text-xs font-semibold text-slate-500 mb-3">
+      {/* Linked fiscal summary KPI cards */}
+      <section className="space-y-2.5">
+        <h4 className="text-xs font-semibold text-slate-500">
           Fuentes vinculadas del último año fiscal
           {externalData.latestYear !== null ? ` (${externalData.latestYear})` : ''}
         </h4>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-4 border-t border-slate-200 pt-4 text-xs">
-          <div>
-            <span className="block text-slate-500">Bruto anual (Nóminas)</span>
-            <span className="block font-mono tabular-nums text-sm font-semibold text-slate-800 mt-0.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" id="hipoteca-kpis-grid">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider leading-tight text-slate-500">
+                Bruto anual (Nóminas)
+              </span>
+              <Banknote className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            </div>
+            <div className="text-base xl:text-lg font-mono tabular-nums font-black text-slate-900 truncate">
               {externalData.brutoAnual !== null ? formatCurrency(externalData.brutoAnual) : '—'}
-            </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-slate-500">Nómina sobrante</span>
-            <span className="block font-mono tabular-nums text-sm font-semibold text-slate-800 mt-0.5">
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider leading-tight text-sky-600">
+                Nómina sobrante
+              </span>
+              <Wallet className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
+            </div>
+            <div className="text-base xl:text-lg font-mono tabular-nums font-black text-slate-900 truncate">
               {externalData.nominaSobrante !== null ? formatCurrency(externalData.nominaSobrante) : '—'}
-            </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-slate-500">Inversión</span>
-            <span className="block font-mono tabular-nums text-sm font-semibold text-slate-800 mt-0.5">
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider leading-tight text-emerald-600">
+                Inversión
+              </span>
+              <TrendingUp className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+            </div>
+            <div className="text-base xl:text-lg font-mono tabular-nums font-black text-slate-900 truncate">
               {externalData.inversion !== null ? formatCurrency(externalData.inversion) : '—'}
-            </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-slate-500">Ahorro</span>
-            <span className="block font-mono tabular-nums text-sm font-semibold text-slate-800 mt-0.5">
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider leading-tight text-amber-600">
+                Ahorro
+              </span>
+              <PiggyBank className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            </div>
+            <div className="text-base xl:text-lg font-mono tabular-nums font-black text-slate-900 truncate">
               {externalData.ahorro !== null ? formatCurrency(externalData.ahorro) : '—'}
-            </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-slate-500">Total ahorro anual (denominador)</span>
-            <span className="block font-mono tabular-nums text-sm font-semibold text-slate-800 mt-0.5">
+
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-start justify-between gap-2 mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider leading-tight text-indigo-600">
+                Total ahorro anual (denominador)
+              </span>
+              <Layers className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+            </div>
+            <div className="text-base xl:text-lg font-mono tabular-nums font-black text-slate-900 truncate">
               {externalData.denominadorAhorro !== null
                 ? formatCurrency(externalData.denominadorAhorro)
                 : '—'}
-            </span>
+            </div>
           </div>
         </div>
       </section>
@@ -1054,64 +1081,7 @@ export const HipotecaView: React.FC<HipotecaViewProps> = ({
                 </td>
               </tr>
 
-              {/* 6. Amortización parcial */}
-              <tr className="hover:bg-slate-50/50 transition-colors" id="hipoteca-row-amortizacion-parcial">
-                <td className="py-3 px-4 font-medium text-slate-800">Amortización parcial</td>
-                <td className="py-3 px-4 text-right">
-                  <button
-                    type="button"
-                    id="hipoteca-edit-amortizacion-datos"
-                    onClick={() =>
-                      onTriggerEditCell({
-                        field: 'amortizacionParcialDatos',
-                        label: 'Amortización parcial (Datos)',
-                        val: hipotecaState.amortizacionParcialDatos ?? '',
-                        inputType: 'number',
-                        fieldName: 'Valor (€)',
-                        min: 0,
-                        allowEmpty: true,
-                      })
-                    }
-                    className={editButtonClass}
-                    aria-label="Editar Amortización parcial (Datos)"
-                  >
-                    <span className={hipotecaState.amortizacionParcialDatos === null ? 'text-slate-400 font-normal' : ''}>
-                      {hipotecaState.amortizacionParcialDatos !== null
-                        ? formatCurrency(hipotecaState.amortizacionParcialDatos)
-                        : '—'}
-                    </span>
-                    <Edit2 className="w-3 h-3 text-slate-400 shrink-0" />
-                  </button>
-                </td>
-                <td className="py-3 px-4 text-right">
-                  <button
-                    type="button"
-                    id="hipoteca-edit-amortizacion-cuotas"
-                    onClick={() =>
-                      onTriggerEditCell({
-                        field: 'amortizacionParcialCuotas',
-                        label: 'Amortización parcial (Cuotas)',
-                        val: hipotecaState.amortizacionParcialCuotas ?? '',
-                        inputType: 'number',
-                        fieldName: 'Valor numérico',
-                        min: 0,
-                        allowEmpty: true,
-                      })
-                    }
-                    className={editButtonClass}
-                    aria-label="Editar Amortización parcial (Cuotas)"
-                  >
-                    <span className={hipotecaState.amortizacionParcialCuotas === null ? 'text-slate-400 font-normal' : ''}>
-                      {hipotecaState.amortizacionParcialCuotas !== null
-                        ? formatNumber(hipotecaState.amortizacionParcialCuotas, 2)
-                        : '—'}
-                    </span>
-                    <Edit2 className="w-3 h-3 text-slate-400 shrink-0" />
-                  </button>
-                </td>
-              </tr>
-
-              {/* 7. Inflaccion */}
+              {/* 6. Inflaccion */}
               <tr className="hover:bg-slate-50/50 transition-colors" id="hipoteca-row-inflaccion">
                 <td className="py-3 px-4 font-medium text-slate-800">Inflaccion</td>
                 <td className="py-3 px-4 text-right">

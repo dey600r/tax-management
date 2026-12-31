@@ -11,9 +11,11 @@ import { DashboardView, DashboardYearSummary } from './components/DashboardView'
 import { SavingsExpensesView } from './components/SavingsExpensesView';
 import { PatrimonioView, DEFAULT_PATRIMONIO_ITEMS } from './components/PatrimonioView';
 import { HipotecaView, DEFAULT_HIPOTECA_STATE } from './components/HipotecaView';
+import { InversionesView } from './components/InversionesView';
+import { DEFAULT_INVERSIONES_STATE } from './utils/investments';
 import { getMergedGastosMensuales, getMergedGastosCompra } from './components/HipotecaGastosSection';
 import { SettingsModal } from './components/SettingsModal';
-import { PatrimonioState, HipotecaState } from './types';
+import { PatrimonioState, HipotecaState, InversionesState } from './types';
 import { createDefaultYearState, computeYear, MONTH_LABELS } from './utils/calculations';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -72,6 +74,7 @@ export default function App() {
         items: DEFAULT_PATRIMONIO_ITEMS,
       },
       hipoteca: DEFAULT_HIPOTECA_STATE,
+      inversiones: DEFAULT_INVERSIONES_STATE,
     };
   });
 
@@ -825,6 +828,19 @@ export default function App() {
     items: DEFAULT_PATRIMONIO_ITEMS,
   };
 
+  const handleUpdateInversionesPage = (nextInversiones: InversionesState) => {
+    setAppState((prev) => ({
+      ...prev,
+      inversiones: nextInversiones,
+    }));
+  };
+
+  const inversionesPageState: InversionesState = {
+    ...DEFAULT_INVERSIONES_STATE,
+    ...(appState.inversiones || {}),
+    operaciones: appState.inversiones?.operaciones ?? [],
+  };
+
   const hipotecaState: HipotecaState = {
     ...DEFAULT_HIPOTECA_STATE,
     ...(appState.hipoteca || {}),
@@ -1064,6 +1080,16 @@ export default function App() {
                 allowEmpty: true,
               })
             }
+          />
+
+        ) : appState.activeView === 'inversiones' ? (
+
+          /* Inversiones View */
+          <InversionesView
+            inversionesState={inversionesPageState}
+            patrimonioState={patrimonioState}
+            onUpdateInversiones={handleUpdateInversionesPage}
+            showToast={showToast}
           />
 
         ) : (
